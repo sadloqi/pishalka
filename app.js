@@ -2,7 +2,14 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 // Вставь URL и anon key своего бесплатного проекта Supabase в config.js.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storage: window.localStorage
+  }
+});
 const $ = s => document.querySelector(s);
 let mode="login", tab="chats", me=null, activeChat=null, channel=null, people=[], stickerCache=[];
 const toast = t => {const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)};
