@@ -21,7 +21,25 @@ $("#auth-form").onsubmit=async e=>{e.preventDefault();const email=$("#email").va
  else {r=await supabase.auth.signInWithPassword({email,password});if(r.error)throw r.error} await boot();}catch(err){toast(err.message||"Не удалось войти")}finally{$("#auth-submit").disabled=false}};
 $("#logout").onclick=async()=>{await supabase.auth.signOut();location.reload()};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderTab()});
-async function boot(){const {data:{user}}=await supabase.auth.getUser();if(!user)return;me=user;$("#auth").classList.add("hidden");$("#messenger").classList.remove("hidden");$("#logout").classList.remove("hidden");await ensureProfile();await renderTab()}
+async function boot(){
+  $("#auth").classList.add("hidden");
+  $("#messenger").classList.add("hidden");
+
+  const { data: { session }, error } = await supabase.auth.getSession();
+
+  if (error || !session) {
+    $("#auth").classList.remove("hidden");
+    return;
+  }
+
+  me = session.user;
+
+  $("#messenger").classList.remove("hidden");
+  $("#logout").classList.remove("hidden");
+
+  await ensureProfile();
+  await renderTab();
+}
 async function ensureProfile(){const name=me.user_metadata?.display_name||me.email.split("@")[0];const {error}=await supabase.from("profiles").upsert({id:me.id,display_name:name}, {onConflict:"id"});if(error)console.warn(error)}
 async function renderTab(){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="chats")await chatsView();if(tab==="friends")await peopleView();if(tab==="stickers")await stickersView();if(tab==="profile")await profileView()}
 async function chatsView(){activeChat=null;const {data:rows,error}=await supabase.from("messages").select("id,sender_id,receiver_id,body,sticker_id,created_at").or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`).order("created_at",{ascending:false}).limit(150);if(error){$("#view").innerHTML=`<p class=empty>${esc(error.message)}</p>`;return}
