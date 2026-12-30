@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17112d"><meta name="description" content="Пищалка — мессенджер со звуковыми стикерами">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg">
+  <title>Пищалка</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top"><div class="brand">◉ Пищалка</div><button id="logout" class="ghost hidden">Выйти</button></header>
+  <section id="auth" class="auth">
+    <div class="logo">💜</div><h1>Пищалка</h1><p>Твои друзья всегда на связи</p>
+    <div class="auth-tabs"><button data-auth="login" class="selected">Войти</button><button data-auth="signup">Регистрация</button></div>
+    <form id="auth-form">
+      <label>Email<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label>Пароль<input id="password" type="password" minlength="6" required autocomplete="current-password" placeholder="Не менее 6 символов"></label>
+      <label id="name-wrap" class="hidden">Имя в Пищалке<input id="display-name" maxlength="32" placeholder="Как тебя будут видеть друзья"></label>
+      <button class="primary" type="submit" id="auth-submit">Войти</button>
+    </form><p id="auth-note" class="note">Регистрация бесплатная.</p>
+  </section>
+  <section id="messenger" class="hidden">
+    <nav class="tabs"><button data-tab="chats" class="active">Чаты</button><button data-tab="friends">Люди</button><button data-tab="stickers">Стикеры</button><button data-tab="profile">Профиль</button></nav>
+    <div id="view"></div>
+  </section>
+  <div id="toast" role="status"></div>
+</div>
+<script type="module" src="app.js"></script>
+</body></html>
