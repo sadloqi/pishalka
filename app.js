@@ -19,7 +19,17 @@ document.querySelectorAll("[data-auth]").forEach(b=>b.onclick=()=>authMode(b.dat
 $("#auth-form").onsubmit=async e=>{e.preventDefault();const email=$("#email").value.trim(),password=$("#password").value;$("#auth-submit").disabled=true;
  try{let r;if(mode==="signup"){r=await supabase.auth.signUp({email,password,options:{data:{display_name:$("#display-name").value.trim()||email.split("@")[0]}}});if(r.error)throw r.error;if(!r.data.session){toast("Проверь почту и подтверди регистрацию.");return}}
  else {r=await supabase.auth.signInWithPassword({email,password});if(r.error)throw r.error} await boot();}catch(err){toast(err.message||"Не удалось войти")}finally{$("#auth-submit").disabled=false}};
-$("#logout").onclick=async()=>{await supabase.auth.signOut();location.reload()};
+$("#logout").onclick = async () => {
+  $("#logout").disabled = true;
+
+  const { error } = await supabase.auth.signOut();
+
+  $("#logout").disabled = false;
+
+  if (error) {
+    toast("Не удалось выйти: " + error.message);
+  }
+};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderTab()});
 async function boot(){
   $("#auth").classList.add("hidden");
@@ -67,8 +77,8 @@ supabase.auth.onAuthStateChange((event, session) => {
     $("#messenger").classList.add("hidden");
     $("#logout").classList.add("hidden");
     $("#auth").classList.remove("hidden");
-    return;
   }
+});
 
   if (event === "SIGNED_IN" && session && !me) {
     me = session.user;
