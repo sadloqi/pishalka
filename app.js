@@ -47,7 +47,18 @@ async function boot(){
   await renderTab();
 }
 async function ensureProfile(){const name=me.user_metadata?.display_name||me.email.split("@")[0];const {error}=await supabase.from("profiles").upsert({id:me.id,display_name:name}, {onConflict:"id"});if(error)console.warn(error)}
-async function renderTab(){document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="chats")await chatsView();if(tab==="friends")await peopleView();if(tab==="stickers")await stickersView();if(tab==="profile")await profileView()}
+async function renderTab(){
+  document.querySelectorAll("[data-tab]").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === tab)
+  );
+
+  const currentTab = tab;
+
+  if(currentTab === "chats") chatsView();
+  else if(currentTab === "friends") peopleView();
+  else if(currentTab === "stickers") stickersView();
+  else if(currentTab === "profile") profileView();
+}
 async function chatsView(){activeChat=null;const {data:rows,error}=await supabase.from("messages").select("id,sender_id,receiver_id,body,sticker_id,created_at").or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`).order("created_at",{ascending:false}).limit(150);if(error){$("#view").innerHTML=`<p class=empty>${esc(error.message)}</p>`;return}
  const ids=[...new Set((rows||[]).map(x=>x.sender_id===me.id?x.receiver_id:x.sender_id))];let names={};if(ids.length){const {data}=await supabase.from("profiles").select("id,display_name").in("id",ids);(data||[]).forEach(p=>names[p.id]=p.display_name)}
  let latest={};(rows||[]).forEach(m=>{const id=m.sender_id===me.id?m.receiver_id:m.sender_id;if(!latest[id])latest[id]=m});
