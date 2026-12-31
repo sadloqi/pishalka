@@ -60,5 +60,19 @@ async function stickersView(){const {data,error}=await supabase.from("stickers")
 async function uploadSticker(){const emoji=$("#sticker-emoji").value.trim(),file=$("#sticker-audio").files[0];if(!emoji||!file){toast("Добавь эмодзи и звуковой файл");return}if(file.size>5*1024*1024){toast("Файл должен быть меньше 5 МБ");return}const id=crypto.randomUUID(),path=`${me.id}/${id}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;const up=await supabase.storage.from("sticker-audio").upload(path,file,{upsert:false});if(up.error){toast(up.error.message);return}const {error}=await supabase.from("stickers").insert({id,owner_id:me.id,emoji,audio_path:path});if(error){toast(error.message);return}toast("Стикер добавлен!");stickersView()}
 async function playSticker(s){if(!s)return;const {data,error}=await supabase.storage.from("sticker-audio").createSignedUrl(s.audio_path,60);if(error){toast(error.message);return}new Audio(data.signedUrl).play().catch(()=>toast("Нажми ещё раз, чтобы разрешить звук"))}
 async function profileView(){const {data}=await supabase.from("profiles").select("*").eq("id",me.id).single();$("#view").innerHTML=`<div class=heading>Профиль</div><div class=form-card><div class=avatar style="width:76px;height:76px">🙂</div><label>Имя<input id=profile-name maxlength=32 value="${esc(data?.display_name||"")}"></label><p class=hint>Твой email: ${esc(me.email)}</p><button class=primary id=save-profile>Сохранить</button><p class=hint>Твой ID: ${me.id}</p></div>`;$("#save-profile").onclick=async()=>{const display_name=$("#profile-name").value.trim();if(!display_name)return toast("Введи имя");const {error}=await supabase.from("profiles").upsert({id:me.id,display_name});toast(error?.message||"Профиль сохранён")}}
-supabase.auth.onAuthStateChange((event,session)=>{if(session&& !me)boot()});
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    me = null;
+    activeChat = null;
+    $("#messenger").classList.add("hidden");
+    $("#logout").classList.add("hidden");
+    $("#auth").classList.remove("hidden");
+    return;
+  }
+
+  if (event === "SIGNED_IN" && session && !me) {
+    me = session.user;
+    boot();
+  }
+});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
