@@ -77,12 +77,16 @@ supabase.auth.onAuthStateChange((event, session) => {
     $("#messenger").classList.add("hidden");
     $("#logout").classList.add("hidden");
     $("#auth").classList.remove("hidden");
+    return;
+  }
+
+  if (event === "SIGNED_IN" && session) {
+    me = session.user;
+    $("#auth").classList.add("hidden");
+    $("#messenger").classList.remove("hidden");
+    $("#logout").classList.remove("hidden");
+    renderTab();
   }
 });
-
-  if (event === "SIGNED_IN" && session && !me) {
-    me = session.user;
-    boot();
-  }
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
