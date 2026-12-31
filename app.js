@@ -23,21 +23,24 @@ $("#logout").onclick=async()=>{await supabase.auth.signOut();location.reload()};
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderTab()});
 async function boot(){
   $("#auth").classList.add("hidden");
-  $("#messenger").classList.add("hidden");
+  $("#messenger").classList.remove("hidden");
+  $("#logout").classList.remove("hidden");
 
-  const { data: { session }, error } = await supabase.auth.getSession();
+  const {data:{session},error}=await supabase.auth.getSession();
 
-  if (error || !session) {
+  if(error || !session){
+    me=null;
+    $("#messenger").classList.add("hidden");
+    $("#logout").classList.add("hidden");
     $("#auth").classList.remove("hidden");
     return;
   }
 
-  me = session.user;
+  me=session.user;
 
-  $("#messenger").classList.remove("hidden");
-  $("#logout").classList.remove("hidden");
+  // Не задерживаем открытие приложения проверкой профиля.
+  ensureProfile().catch(console.warn);
 
-  await ensureProfile();
   await renderTab();
 }
 async function ensureProfile(){const name=me.user_metadata?.display_name||me.email.split("@")[0];const {error}=await supabase.from("profiles").upsert({id:me.id,display_name:name}, {onConflict:"id"});if(error)console.warn(error)}
