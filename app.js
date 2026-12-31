@@ -20,15 +20,8 @@ $("#auth-form").onsubmit=async e=>{e.preventDefault();const email=$("#email").va
  try{let r;if(mode==="signup"){r=await supabase.auth.signUp({email,password,options:{data:{display_name:$("#display-name").value.trim()||email.split("@")[0]}}});if(r.error)throw r.error;if(!r.data.session){toast("Проверь почту и подтверди регистрацию.");return}}
  else {r=await supabase.auth.signInWithPassword({email,password});if(r.error)throw r.error} await boot();}catch(err){toast(err.message||"Не удалось войти")}finally{$("#auth-submit").disabled=false}};
 $("#logout").onclick = async () => {
-  $("#logout").disabled = true;
-
   const { error } = await supabase.auth.signOut();
-
-  $("#logout").disabled = false;
-
-  if (error) {
-    toast("Не удалось выйти: " + error.message);
-  }
+  if (error) toast(error.message);
 };
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderTab()});
 async function boot(){
@@ -71,22 +64,6 @@ async function uploadSticker(){const emoji=$("#sticker-emoji").value.trim(),file
 async function playSticker(s){if(!s)return;const {data,error}=await supabase.storage.from("sticker-audio").createSignedUrl(s.audio_path,60);if(error){toast(error.message);return}new Audio(data.signedUrl).play().catch(()=>toast("Нажми ещё раз, чтобы разрешить звук"))}
 async function profileView(){const {data}=await supabase.from("profiles").select("*").eq("id",me.id).single();$("#view").innerHTML=`<div class=heading>Профиль</div><div class=form-card><div class=avatar style="width:76px;height:76px">🙂</div><label>Имя<input id=profile-name maxlength=32 value="${esc(data?.display_name||"")}"></label><p class=hint>Твой email: ${esc(me.email)}</p><button class=primary id=save-profile>Сохранить</button><p class=hint>Твой ID: ${me.id}</p></div>`;$("#save-profile").onclick=async()=>{const display_name=$("#profile-name").value.trim();if(!display_name)return toast("Введи имя");const {error}=await supabase.from("profiles").upsert({id:me.id,display_name});toast(error?.message||"Профиль сохранён")}}
 supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    me = null;
-    activeChat = null;
-    $("#messenger").classList.add("hidden");
-    $("#logout").classList.add("hidden");
-    $("#auth").classList.remove("hidden");
-    return;
-  }
-
-  if (event === "SIGNED_IN" && session) {
-    me = session.user;
-    $("#auth").classList.add("hidden");
-    $("#messenger").classList.remove("hidden");
-    $("#logout").classList.remove("hidden");
-    renderTab();
-  }
-});
+  if (session && !me) boot();
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
